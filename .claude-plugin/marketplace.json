@@ -1,0 +1,14 @@
+{
+  "name": "azure-plugins",
+  "description": "Local marketplace for the Azure plugins in this folder. Today it holds one: azure-terraform.",
+  "owner": {
+    "name": "azure-plugins"
+  },
+  "plugins": [
+    {
+      "name": "azure-terraform",
+      "source": "./azure-terraform",
+      "description": "Writes Azure infrastructure in Terraform and stops at a plan. People apply."
+    }
+  ]
+}
