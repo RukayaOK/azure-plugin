@@ -1,0 +1,11 @@
+# Your personal Claude settings
+.claude/settings.local.json
+
+# Env files hold subscription IDs. Only the example is committed.
+env.*.sh
+!env.example.sh
+
+# Terraform's working files and state
+.terraform/
+*.tfstate
+*.tfstate.*
