@@ -1,5 +1,5 @@
 {
   "name": "azure-terraform",
-  "version": "0.12.0",
+  "version": "0.13.1",
   "description": "Writes Azure infrastructure in Terraform and stops at a plan. People apply."
 }

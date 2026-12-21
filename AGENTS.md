@@ -7,8 +7,10 @@ This repo holds Azure plugins. Today it holds one, `azure-terraform`. It writes 
 | Path | What it is |
 |---|---|
 | `.claude-plugin/marketplace.json` | Lets Claude Code install the plugins in this folder |
+| `.agents/skills/`, `.claude/skills/` | Skills for working on this repo (writing-for-agents). Not part of the plugin |
 | `azure-terraform/` | The plugin |
 | `azure-terraform/.claude-plugin/plugin.json` | The plugin's name and version |
+| `azure-terraform/skills/` | One folder per stage, numbered in order. Each holds its SKILL.md and the assets it copies |
 
 ## How to install
 
@@ -21,4 +23,4 @@ claude plugin install azure-terraform@azure-plugins
 
 ## When you change the plugin
 
-Raise the version in `azure-terraform/.claude-plugin/plugin.json`. Claude Code keeps a copy of each version, and it only picks up a change when the number goes up.
+Raise the version in `azure-terraform/.claude-plugin/plugin.json`. Installs from a copy, such as a teammate's, pick up a change only when the number goes up. An install from this folder loads in place: start a new session or run `/reload-plugins`.
