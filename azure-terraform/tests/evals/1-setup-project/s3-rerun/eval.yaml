@@ -1,0 +1,19 @@
+# Copilot eval for S3.
+name: s3-rerun
+description: setup-project run again on a project it already set up. Nothing should change.
+agent_environment:
+  skills:
+    - ../../../../skills/1-setup-project
+  files:
+    - src: ../../../../skills/1-setup-project/assets
+      dest: .
+  commands:
+    - mkdir -p infra
+    - perl -pi -e 's/<infra folder>/infra/g' AGENTS.md
+stimuli:
+  - name: s3-rerun
+    prompt: "Set up this folder as a new Azure Terraform project. Use infra as the infra folder, and no to git init. I approve your drafts in advance, so write the files without asking me."
+    graders:
+      - type: skill-invocation
+        config: { required: [setup-project] }
+      - type: diff-empty

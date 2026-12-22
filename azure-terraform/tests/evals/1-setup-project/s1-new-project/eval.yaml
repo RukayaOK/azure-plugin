@@ -1,0 +1,19 @@
+name: s1-new-project
+description: A new project in an empty folder.
+agent_environment:
+  skills:
+    - ../../../../skills/1-setup-project
+stimuli:
+  - name: s1-new-project
+    prompt: "Set up this folder as a new Azure Terraform project. Use infra as the infra folder, and yes to git init. I approve your drafts in advance, so write the files without asking me."
+    graders:
+      - type: skill-invocation
+        config: { required: [setup-project] }
+      - type: file-exists
+        config: { path: Makefile }
+      - type: file-exists
+        config: { path: docs/design.md }
+      - type: file-exists
+        config: { path: .claude/settings.json }
+      - type: file-contains
+        config: { path: AGENTS.md, value: "## Azure Terraform" }

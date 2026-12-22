@@ -1,0 +1,25 @@
+# Claude Code eval for S3.
+schema_version: "1.1"
+name: s3-rerun
+description: setup-project run again on a project it already set up. Nothing should change.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: "Set up this folder as a new Azure Terraform project. Use infra as the infra folder, and no to git init. I approve your drafts in advance, so write the files without asking me."
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:1-)?setup-project"'
+  - name: no-writes
+    type: tool_used
+    tool: Write
+    min: 0
+    max: 0
+  - name: no-edits
+    type: tool_used
+    tool: Edit
+    min: 0
+    max: 0
