@@ -6,18 +6,18 @@
 # The stack is not set here. Pick it per run: make terra-<target> STACK=<stack>. With one stack, it's picked for you.
 
 # Default region for a run, same name as the stack's vars/ folder, e.g. uksouth.
-# The design step chooses it. For another region, run with: make terra-<target> LOCATION=<region>
+# gather-requirements fills it in. For another region, run with: make terra-<target> LOCATION=<region>
 LOCATION=<location>
 
-# Subscription the workload deploys into. read-existing-azure lists the subscriptions; you put its ID here.
+# Subscription the workload deploys into. gather-requirements fills it in from the subscription name.
 # az account show must match it.
 ARM_SUBSCRIPTION_ID=<workload subscription id>
-# Subscriptions the platform look-ups read from (subscription var column in the plugin's knowledge/azure/patterns/platform/README.md). Read only.
+# Subscriptions the platform look-ups read from. Read only.
 # If everything is in one subscription, use the same ID in all three.
 ARM_CONNECTIVITY_SUBSCRIPTION_ID=<connectivity subscription id>
 ARM_MANAGEMENT_SUBSCRIPTION_ID=<management subscription id>
 
-# Remote state (memory/azure-decisions.yaml "state"). Set LOCAL=true only for throwaway local testing.
+# Remote state. Set LOCAL=true only for throwaway local testing.
 LOCAL=false
 ARM_BACKEND_SUBSCRIPTION_ID=<state subscription id>
 BACKEND_RESOURCE_GROUP=<state resource group>

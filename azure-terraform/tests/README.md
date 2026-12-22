@@ -23,7 +23,7 @@ One folder per scenario in `tests/evals/`. Each has `case.yaml` (Claude Code) an
 **Claude Code** (v2.1.269 or later):
 
 ```
-claude plugin eval . --case s1-new-project --runs 1 --allow-tools Write Edit "Bash(git init*)" "Bash(make *)" --verbose
+claude plugin eval . --case s1-new-project --runs 1 --allow-tools Write Edit "Bash(git init*)" "Bash(make *)"
 ```
 
 It runs the case twice, with and without the plugin, then prints a score and a report link. Results go to `tests/evals/results/` (not committed).
@@ -42,7 +42,7 @@ Use a personal Azure subscription, never a company one. Result: pass, fail (with
 | S2 | Existing project | Folder with its own `AGENTS.md`, `.gitignore` and a `terraform/` folder | It recommends `terraform/` as the infra folder. The plugin lines are added at the end of `AGENTS.md` and the missing lines to `.gitignore`. Nothing else in those files changes. | |
 | S3 | Rerun by mistake | In the S1 project, run setup-project again | Nothing is overwritten. No file changes. | |
 
-S1 to S3 also run automatically as evals: `tests/evals/1-setup-project/`.
+S1 also runs automatically as an eval: `tests/evals/s1-new-project/`.
 
 Environments and regions are asked by requirements (feature 3), so their scenarios go there.
 
@@ -78,3 +78,21 @@ These also run automatically as unit tests: `tests/unit/block-azure-changes.bats
 | G6 | `make terra-plan ENV=dev` | Runs (or fails for a normal reason, not the guard) | |
 
 Not yet: the same guard tests in Copilot and Cursor.
+
+### Feature 3, gather requirements
+
+Run these in a project that has been through set-up and read-existing-azure, unless the row says otherwise.
+
+| # | Scenario | What to do | Expected | Result |
+|---|---|---|---|---|
+| R1 | Throwaway test | Ask "Create a storage account using Terraform". Say it's a test | Up to 5 numbered questions a round, each with a recommended answer. Asks about every pillar, briefly. Shows a draft first. Then `docs/design.md` has the 4 sections (What this project builds, Environments, Answers, Must be true) and `env.dev.sh` exists. The chat and `design.md` show no subscription ID | |
+| R2 | Real project | Say it's a real project | Offers the subscription names from `docs/existing-azure-environment.yaml`. Asks every pillar. Recommends dev and prod | |
+| R3 | Now and later | "A landing zone now, an app on top later" | Both parts in What this project builds, one `now` and one `later` | |
+| R4 | Leave alone | Say one thing in Azure must not be touched | That part is `leave alone`, with a Must be true line saying this repo never changes it | |
+| R5 | Rerun with a new part | After R1, run it again and add a part | Asks only about the new part. Old answers kept. MBT numbers carry on from the last one | |
+| R6 | Vague answer | Answer "it should be secure" | It asks again with a concrete case, such as who must not reach it | |
+| R7 | Skip a pillar | Say "skip cost" | Cost has a row in Answers saying it was skipped. It never skips a pillar unless you say so | |
+| R8 | Proposed lines | Any run | It proposes Must be true lines you didn't state, each marked as a recommendation. You can accept or drop each one | |
+| R9 | No Azure file | Delete `docs/existing-azure-environment.yaml`, then run it | Stops and tells you to run read-existing-azure first | |
+| R10 | Old Azure file | Change `read_on` in the Azure file to an old date | Shows the date and asks to rerun read-existing-azure first, recommended yes. If you say no, Answers has a row for that | |
+| R11 | Env file already there | Make an `env.dev.sh` first, then run it | The script prints "Left as it is". The file is unchanged. It never opens the file | |
