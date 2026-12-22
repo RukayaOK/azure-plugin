@@ -14,8 +14,8 @@ Each stage is a skill. They are built and tested one at a time.
 
 | # | Stage | What it does | Status |
 |---|---|---|---|
-| 1 | set-up | Adds the Makefile, env file, infra folder and agent settings to a repo | Done |
-| 2 | discover | Reads what already exists in Azure. Read only | Next |
+| 1 | setup-project | Adds the Makefile, env file, infra folder and agent settings to a repo | Done |
+| 2 | read-existing-azure | Reads what already exists in Azure. Read only | Next |
 | 3 | requirements | Asks what the project needs, in plain words | Planned |
 | 4 | design | Chooses the Azure services and how they fit together | Planned |
 | 5 | write-tests | Writes tests for the design before any code | Planned |
@@ -32,7 +32,7 @@ In Claude Code:
 /plugin install azure-terraform@azure-plugins
 ```
 
-Then, in the repo you want to set up, run `/azure-terraform:set-up`.
+Then, in the repo you want to set up, run `/azure-terraform:setup-project`.
 
 ## Safety
 

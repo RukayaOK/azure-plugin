@@ -34,6 +34,7 @@
     "deny": [
       "Bash(make terra-apply*)",
       "Bash(make terra-destroy*)",
+      "Bash(make terra-refresh*)",
       "Bash(terraform apply*)",
       "Bash(terraform destroy*)",
       "Bash(terraform import*)",
