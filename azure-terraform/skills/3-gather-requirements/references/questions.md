@@ -37,8 +37,8 @@ From Microsoft's Well-Architected Framework: https://learn.microsoft.com/azure/w
 |---|---|---|
 | Reliability | What does an hour of downtime cost? How much data could you lose: none, an hour, a day? | Zones, redundancy, backup, a second region |
 | Security | How sensitive is the data? Who reaches it, and from where? Must it stay in one country? | Private or public access, sign-in, allowed regions |
-| Cost | Is there a budget? | Sizes, and what can be smaller or off outside production |
-| Performance | How much load: users, requests or data? Steady or spiky? | Sizing and scaling |
+| Cost | Is there a budget? No recommendation: ask for the user's figure, or "none" | Sizes, and what can be smaller or off outside production |
+| Performance | How much load: users, requests or data? Steady or spiky? No recommendation: ask for the user's figure, or "none" | Sizing and scaling |
 | Operations | Who must know when it breaks, and how fast? How long must logs be kept? | Alerts and who gets them, log retention |
 
 Security is always asked. Only the user skips a pillar.

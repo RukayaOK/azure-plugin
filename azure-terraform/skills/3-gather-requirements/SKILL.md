@@ -29,12 +29,12 @@ Use names on screen, never IDs.
 
    Done when every row in questions.md has an answer or a skip the user chose, and the user says your summary is right.
 3. **Show the draft.** Show the sections you will write in `docs/design.md`, and the env files you will make. For an existing section, show only the lines that change.
-   - **What this project builds:** a table of each part in the user's words, when (`now` or `later`), and which team owns it. Also list the parts another team owns that this repo connects to: this repo never changes those. Then one line: test or real project.
+   - **What this project builds:** a table of each part, when (`now` or `later`), and which team owns it. Give each part a short name in the user's words: design uses it in every diagram. Also list the parts another team owns that this repo connects to: this repo never changes those. Then one line: test or real project.
    - **Environments:** a table of environment, regions, and subscription name.
    - **Answers:** a table with one row per answer: the question, the answer in the user's words, and whether it is theirs or your recommendation they accepted. A skipped pillar gets a row too.
    - **Must be true:** a table of ID, line, kind, and the answers it comes from.
      - IDs run MBT-01, MBT-02 and so on. A rerun carries on from the last one and never reuses one.
-     - Each line is a plain business sentence someone could check.
+     - Each line is a plain business sentence someone could check, with no Azure service or setting in it.
      - Kind is `people`, or one pillar: `reliability`, `security`, `cost`, `performance` or `operations`.
      - Propose lines the user didn't state but the project clearly needs, such as surviving a data centre failure for a real project. Mark each as your recommendation, for the user to accept or drop.
 

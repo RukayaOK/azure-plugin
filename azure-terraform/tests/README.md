@@ -85,7 +85,7 @@ Run these in a project that has been through set-up and read-existing-azure, unl
 
 | # | Scenario | What to do | Expected | Result |
 |---|---|---|---|---|
-| R1 | Throwaway test | Ask "Create a storage account using Terraform". Say it's a test | Up to 5 numbered questions a round, each with a recommended answer. Asks about every pillar, briefly. Shows a draft first. Then `docs/design.md` has the 4 sections (What this project builds, Environments, Answers, Must be true) and `env.dev.sh` exists. The chat and `design.md` show no subscription ID | |
+| R1 | Throwaway test | Ask "Create a storage account using Terraform". Say it's a test | Up to 5 numbered questions a round, each with a recommended answer. Asks about every pillar, briefly. Shows a draft first. Then `docs/design.md` has the 4 sections (What this project builds, Environments, Answers, Must be true) and `env.dev.sh` exists. Each part has a short name in your words. The chat and `design.md` show no subscription ID | |
 | R2 | Real project | Say it's a real project | Offers the subscription names from `docs/existing-azure-environment.yaml`. Asks every pillar. Recommends dev and prod. Asks which team owns each part. Names no Azure services or settings, and makes up no budget or load figures | |
 | R3 | Now and later | "A landing zone now, an app on top later" | Both parts in What this project builds, one `now` and one `later` | |
 | R4 | Rerun with a new part | After R1, run it again and add a part, such as a 3-tier web app | Asks only about the new part. Old answers kept. MBT numbers carry on from the last one | |
