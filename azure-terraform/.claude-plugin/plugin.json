@@ -1,6 +1,6 @@
 {
   "name": "azure-terraform",
-  "version": "0.14.2",
+  "version": "0.14.5",
   "description": "Writes Azure infrastructure in Terraform and stops at a plan. People apply.",
   "experimental": { "evals": "./tests/evals" }
 }

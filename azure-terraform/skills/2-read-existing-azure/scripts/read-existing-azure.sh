@@ -87,6 +87,13 @@ estate=none
 [ $# -gt 0 ] && estate="could not read"
 for sub in "$@"; do can_read "$sub" && estate=existing; done
 
+# Every subscription failed: keep the last good file, if there is one. On a first run, write it so the file records the failure.
+if [ "$estate" = "could not read" ] && [ -e "$file" ]; then
+  echo "Stopped: could not read any subscription (not signed in, wrong name, or no Reader role). Kept the last $file as it was." >&2
+  echo "Fix: run az login, then rerun." >&2
+  exit 1
+fi
+
 has_graph=yes
 az extension show --name resource-graph >/dev/null 2>&1 || has_graph=no
 

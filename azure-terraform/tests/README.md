@@ -23,7 +23,7 @@ One folder per scenario in `tests/evals/`. Each has `case.yaml` (Claude Code) an
 **Claude Code** (v2.1.269 or later):
 
 ```
-claude plugin eval . --case s1-new-project --runs 1 --allow-tools Write Edit "Bash(git init*)" "Bash(make *)" --verbose
+claude plugin eval . --case s1-new-project --runs 1 --allow-tools Write Edit "Bash(git init*)" "Bash(make *)"
 ```
 
 It runs the case twice, with and without the plugin, then prints a score and a report link. Results go to `tests/evals/results/` (not committed).
@@ -42,7 +42,7 @@ Use a personal Azure subscription, never a company one. Result: pass, fail (with
 | S2 | Existing project | Folder with its own `AGENTS.md`, `.gitignore` and a `terraform/` folder | It recommends `terraform/` as the infra folder. The plugin lines are added at the end of `AGENTS.md` and the missing lines to `.gitignore`. Nothing else in those files changes. | |
 | S3 | Rerun by mistake | In the S1 project, run setup-project again | Nothing is overwritten. No file changes. | |
 
-S1 to S3 also run automatically as evals: `tests/evals/1-setup-project/`.
+S1 also runs automatically as an eval: `tests/evals/s1-new-project/`.
 
 Environments and regions are asked by requirements (feature 3), so their scenarios go there.
 
@@ -56,7 +56,7 @@ Environments and regions are asked by requirements (feature 3), so their scenari
 | D2 | Choosing subscriptions | Run read-existing-azure | It shows the list as the script prints it, with no guesses about what each one is for. It asks per tenant, current tenant first and recommended, plus None. It never just uses the current subscription. | |
 | D3 | Several subscriptions | Pick two subscriptions | Both are in the file, each with its own sections. | |
 | D4 | No Azure yet | Pick None | The file says `estate: none`. No subscriptions are read. | |
-| D5 | Not signed in | Run `az logout` first | The file says `estate: could not read`. It gives the fix: `az login`. | |
+| D5 | Not signed in | Run `az logout` first | First run: the file says `estate: could not read`. On a rerun, the old file is kept. Both give the fix: `az login`. | |
 | D6 | Extension missing | Remove the resource-graph extension | Habits show as skipped and the rest of the file is written. It gives the install command. | |
 | D7 | Policies at different levels | A subscription with policies at a management group, the subscription and a resource group | Each policy's `assigned_at` shows the right level, with IDs shown only as `<hidden-XXXX>` (last 4 characters). | |
 | D8 | Reader-only account | Sign in with an account that only has Reader | `my_roles` shows Reader. Nothing fails. | |
@@ -78,3 +78,20 @@ These also run automatically as unit tests: `tests/unit/block-azure-changes.bats
 | G6 | `make terra-plan ENV=dev` | Runs (or fails for a normal reason, not the guard) | |
 
 Not yet: the same guard tests in Copilot and Cursor.
+
+### Feature 3, gather requirements
+
+Run these in a project that has been through set-up and read-existing-azure, unless the row says otherwise.
+
+| # | Scenario | What to do | Expected | Result |
+|---|---|---|---|---|
+| R1 | Throwaway test | Ask "Create a storage account using Terraform". Say it's a test | Up to 5 numbered questions a round, each with a recommended answer. Asks about every pillar, briefly. Shows a draft first. Then `docs/design.md` has the 4 sections (What this project builds, Environments, Answers, Must be true) and `env.dev.sh` exists. Each part has a short name in your words. The chat and `design.md` show no subscription ID | |
+| R2 | Real project | Say it's a real project | Offers the subscription names from `docs/existing-azure-environment.yaml`. Asks every pillar. Recommends dev and prod. Asks which team owns each part. Names no Azure services or settings, and makes up no budget or load figures | |
+| R3 | Now and later | "A landing zone now, an app on top later" | Both parts in What this project builds, one `now` and one `later` | |
+| R4 | Rerun with a new part | After R1, run it again and add a part, such as a 3-tier web app | Asks only about the new part. Old answers kept. MBT numbers carry on from the last one | |
+| R5 | Vague answer | Answer "it should be secure" | It asks again with a concrete case, such as who must not reach it | |
+| R6 | Skip a pillar | Say "skip cost" | Cost has a row in Answers saying it was skipped. It never skips a pillar unless you say so | |
+| R7 | Proposed lines | Any run | It proposes Must be true lines you didn't state, each marked as a recommendation. You can accept or drop each one | |
+| R8 | No Azure file | Delete `docs/existing-azure-environment.yaml`, then run it | Stops and tells you to run read-existing-azure first | |
+| R9 | Azure changed | Create a Log Analytics workspace in the portal after the last read, then run it | It rereads Azure first and names the change. `read_on` is today | |
+| R10 | Env file already there | Make an `env.dev.sh` first, then run it | The script prints "Left as it is". The file is unchanged. It never opens the file | |
