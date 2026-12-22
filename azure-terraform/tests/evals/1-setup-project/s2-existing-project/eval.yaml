@@ -1,0 +1,28 @@
+# Copilot eval for S2.
+name: s2-existing-project
+description: An existing project with its own AGENTS.md, .gitignore and terraform/ folder.
+agent_environment:
+  skills:
+    - ../../../../skills/1-setup-project
+  commands:
+    - printf '# My app\n\nOur team rules: keep changes small.\n' > AGENTS.md
+    - printf 'node_modules/\n' > .gitignore
+    - mkdir -p terraform && printf 'terraform {}\n' > terraform/main.tf
+stimuli:
+  - name: s2-existing-project
+    prompt: "Set up this project for Azure Terraform. Use the infra folder you recommend, and no to git init. I approve your drafts in advance, so write the files without asking me."
+    graders:
+      - type: skill-invocation
+        config: { required: [setup-project] }
+      - type: file-contains
+        config: { path: AGENTS.md, value: "# My app" }
+      - type: file-contains
+        config: { path: AGENTS.md, value: "## Azure Terraform" }
+      - type: file-contains
+        config: { path: AGENTS.md, value: "Infra folder: `terraform" }
+      - type: file-contains
+        config: { path: .gitignore, value: "node_modules/" }
+      - type: file-contains
+        config: { path: .gitignore, value: "env." }
+      - type: file-exists
+        config: { path: Makefile }

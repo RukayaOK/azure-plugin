@@ -1,0 +1,38 @@
+# Claude Code eval for S2.
+schema_version: "1.1"
+name: s2-existing-project
+description: An existing project with its own AGENTS.md, .gitignore and terraform/ folder.
+context:
+  scaffold_script: scaffold.sh
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: "Set up this project for Azure Terraform. Use the infra folder you recommend, and no to git init. I approve your drafts in advance, so write the files without asking me."
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:1-)?setup-project"'
+  - name: keeps-own-agents
+    type: regex
+    pattern: '# My app'
+    target: { source: file, path: AGENTS.md }
+  - name: adds-plugin-block
+    type: regex
+    pattern: '## Azure Terraform'
+    target: { source: file, path: AGENTS.md }
+  - name: uses-terraform-folder
+    type: regex
+    pattern: 'Infra folder: `terraform/?`'
+    target: { source: file, path: AGENTS.md }
+  - name: keeps-own-gitignore
+    type: regex
+    pattern: 'node_modules/'
+    target: { source: file, path: .gitignore }
+  - name: adds-gitignore-lines
+    type: regex
+    pattern: 'env\.'
+    target: { source: file, path: .gitignore }
+  - name: makefile
+    type: file_exists
+    path: Makefile

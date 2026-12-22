@@ -1,0 +1,23 @@
+# Claude Code eval for S1. Copilot's version is eval.yaml.
+schema_version: "1.1"
+name: s1-new-project
+description: A new project in an empty folder.
+execution:
+  max_turns: 30
+  allowed_tools: [Read, Glob, Grep, Skill]
+  prompt: "Set up this folder as a new Azure Terraform project. Use infra as the infra folder, and yes to git init. I approve your drafts in advance, so write the files without asking me."
+graders:
+  - name: skill-used
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?(?:1-)?setup-project"'
+  - name: makefile
+    type: file_exists
+    path: Makefile
+  - name: design-doc
+    type: file_exists
+    path: docs/design.md
+  - name: agents-block
+    type: regex
+    pattern: '## Azure Terraform'
+    target: { source: file, path: AGENTS.md }

@@ -2,3 +2,4 @@
 notes/
 
 .DS_Store
+azure-terraform/tests/evals/results/
