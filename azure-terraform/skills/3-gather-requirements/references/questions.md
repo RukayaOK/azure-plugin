@@ -2,14 +2,15 @@
 
 Ask in the user's words, never in Azure words. Each answer must be specific enough to pick a setting later. The design stage picks the settings, not this one.
 
+Base each recommendation on the user's words and the Recommended column here. The Azure file says what exists, not what the user wants: an empty subscription means a new project, not a test.
+
 ## The project
 
 | Ask | Why |
 |---|---|
 | What will this repo build now? List it in your own words. It can be anything, and any mix | The scope. Only these parts get designed and built |
 | Is anything planned on top of it later? | Design leaves room for it, such as address space |
-| Is anything already in Azure that this repo must leave alone? Offer what `docs/existing-azure-environment.yaml` lists | This repo may look these parts up and use them, but never changes them |
-| Is it a throwaway test or a real project? | A test gets one question per pillar and lighter defaults. It skips nothing |
+| Is it a throwaway test or a real project? | Recommend real, unless the user's request says test. A test gets one question per pillar and lighter defaults. It skips nothing |
 
 ## Environments and regions
 
@@ -26,7 +27,7 @@ Ask in the user's words, never in Azure words. Each answer must be specific enou
 | Who uses it, and what do they do with it? | What each part must let a person do |
 | Who needs access to what is inside it? | Groups and roles |
 | Who must not have access? | What is closed off: the internet, other teams, other environments |
-| Who approves a change, and who is told when one is made? | Who signs off, who applies, where alerts go |
+| Which team owns each part this repo builds? Does another team own anything it connects to, such as the network or policies? | What this repo builds, and what it only connects to and never changes. Recommend one team owning everything, unless the user names others |
 
 ## The five pillars
 

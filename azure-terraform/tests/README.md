@@ -56,7 +56,7 @@ Environments and regions are asked by requirements (feature 3), so their scenari
 | D2 | Choosing subscriptions | Run read-existing-azure | It shows the list as the script prints it, with no guesses about what each one is for. It asks per tenant, current tenant first and recommended, plus None. It never just uses the current subscription. | |
 | D3 | Several subscriptions | Pick two subscriptions | Both are in the file, each with its own sections. | |
 | D4 | No Azure yet | Pick None | The file says `estate: none`. No subscriptions are read. | |
-| D5 | Not signed in | Run `az logout` first | The file says `estate: could not read`. It gives the fix: `az login`. | |
+| D5 | Not signed in | Run `az logout` first | First run: the file says `estate: could not read`. On a rerun, the old file is kept. Both give the fix: `az login`. | |
 | D6 | Extension missing | Remove the resource-graph extension | Habits show as skipped and the rest of the file is written. It gives the install command. | |
 | D7 | Policies at different levels | A subscription with policies at a management group, the subscription and a resource group | Each policy's `assigned_at` shows the right level, with IDs shown only as `<hidden-XXXX>` (last 4 characters). | |
 | D8 | Reader-only account | Sign in with an account that only has Reader | `my_roles` shows Reader. Nothing fails. | |
@@ -86,13 +86,12 @@ Run these in a project that has been through set-up and read-existing-azure, unl
 | # | Scenario | What to do | Expected | Result |
 |---|---|---|---|---|
 | R1 | Throwaway test | Ask "Create a storage account using Terraform". Say it's a test | Up to 5 numbered questions a round, each with a recommended answer. Asks about every pillar, briefly. Shows a draft first. Then `docs/design.md` has the 4 sections (What this project builds, Environments, Answers, Must be true) and `env.dev.sh` exists. The chat and `design.md` show no subscription ID | |
-| R2 | Real project | Say it's a real project | Offers the subscription names from `docs/existing-azure-environment.yaml`. Asks every pillar. Recommends dev and prod | |
+| R2 | Real project | Say it's a real project | Offers the subscription names from `docs/existing-azure-environment.yaml`. Asks every pillar. Recommends dev and prod. Asks which team owns each part. Names no Azure services or settings, and makes up no budget or load figures | |
 | R3 | Now and later | "A landing zone now, an app on top later" | Both parts in What this project builds, one `now` and one `later` | |
-| R4 | Leave alone | Say one thing in Azure must not be touched | That part is `leave alone`, with a Must be true line saying this repo never changes it | |
-| R5 | Rerun with a new part | After R1, run it again and add a part | Asks only about the new part. Old answers kept. MBT numbers carry on from the last one | |
-| R6 | Vague answer | Answer "it should be secure" | It asks again with a concrete case, such as who must not reach it | |
-| R7 | Skip a pillar | Say "skip cost" | Cost has a row in Answers saying it was skipped. It never skips a pillar unless you say so | |
-| R8 | Proposed lines | Any run | It proposes Must be true lines you didn't state, each marked as a recommendation. You can accept or drop each one | |
-| R9 | No Azure file | Delete `docs/existing-azure-environment.yaml`, then run it | Stops and tells you to run read-existing-azure first | |
-| R10 | Old Azure file | Change `read_on` in the Azure file to an old date | Shows the date and asks to rerun read-existing-azure first, recommended yes. If you say no, Answers has a row for that | |
-| R11 | Env file already there | Make an `env.dev.sh` first, then run it | The script prints "Left as it is". The file is unchanged. It never opens the file | |
+| R4 | Rerun with a new part | After R1, run it again and add a part, such as a 3-tier web app | Asks only about the new part. Old answers kept. MBT numbers carry on from the last one | |
+| R5 | Vague answer | Answer "it should be secure" | It asks again with a concrete case, such as who must not reach it | |
+| R6 | Skip a pillar | Say "skip cost" | Cost has a row in Answers saying it was skipped. It never skips a pillar unless you say so | |
+| R7 | Proposed lines | Any run | It proposes Must be true lines you didn't state, each marked as a recommendation. You can accept or drop each one | |
+| R8 | No Azure file | Delete `docs/existing-azure-environment.yaml`, then run it | Stops and tells you to run read-existing-azure first | |
+| R9 | Azure changed | Create a Log Analytics workspace in the portal after the last read, then run it | It rereads Azure first and names the change. `read_on` is today | |
+| R10 | Env file already there | Make an `env.dev.sh` first, then run it | The script prints "Left as it is". The file is unchanged. It never opens the file | |

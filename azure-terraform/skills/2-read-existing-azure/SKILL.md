@@ -19,6 +19,7 @@ Use names on screen, never IDs. Say "the signed-in user" instead of the account'
    Done when the user has picked tenants, None, or named subscriptions.
 2. **Read them and write the file.** Run `scripts/read-existing-azure.sh write docs/existing-azure-environment.yaml "<subscription>" ...` with each subscription as its own quoted argument. "All in <tenant>" means every name in that tenant from the `accounts` list. None means no subscriptions.
    If it stops because two subscriptions share a name, tell the user which name, and stop.
+   If it stops because it could not read any subscription, the last file is kept: give the fix it prints, and stop.
    Done when the script prints "Wrote".
 3. **Report.** Tell the user where the file is. For a sign-in COULD NOT READ, give the fix: `az login`, or the Reader role on that subscription. For any other COULD NOT READ, give the reason the file shows in brackets, and don't guess a fix. For habits SKIPPED, give `az extension add --name resource-graph`. After a fix, rerun step 2.
    Done when the user has the file path, and the fix or reason for each COULD NOT READ or SKIPPED item.
