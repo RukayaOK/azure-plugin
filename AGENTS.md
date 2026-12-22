@@ -23,4 +23,4 @@ claude plugin install azure-terraform@azure-plugins
 
 ## When you change the plugin
 
-Raise the version in `azure-terraform/.claude-plugin/plugin.json`. Installs from a copy, such as a teammate's, pick up a change only when the number goes up. An install from this folder loads in place: start a new session or run `/reload-plugins`.
+An install from this folder loads in place: start a new session or run `/reload-plugins`. Raise the version in `azure-terraform/.claude-plugin/plugin.json` before sharing with others: installs from a copy pick up a change only when the number goes up.

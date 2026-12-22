@@ -9,7 +9,7 @@
 # The design step chooses it. For another region, run with: make terra-<target> LOCATION=<region>
 LOCATION=<location>
 
-# Subscription the workload deploys into. The discover step shows which one; you put its ID here.
+# Subscription the workload deploys into. read-existing-azure lists the subscriptions; you put its ID here.
 # az account show must match it.
 ARM_SUBSCRIPTION_ID=<workload subscription id>
 # Subscriptions the platform look-ups read from (subscription var column in the plugin's knowledge/azure/patterns/platform/README.md). Read only.

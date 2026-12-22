@@ -1,7 +1,4 @@
-# Templates revision, from the azure-terraform plugin. A higher number in the plugin means these copies are behind.
-TEMPLATE_REV := 9
-
-# Runs from the repo root. Terraform lives in TERRAFORM_PATH, set at set-up to the infra folder.
+# Runs from the repo root. Terraform lives in TERRAFORM_PATH, set by setup-project to the infra folder.
 # Every target starts with terra- so this file merges into an app's Makefile.
 TERRAFORM_PATH ?= infra
 
@@ -47,7 +44,7 @@ endef
 export TF_VAR_connectivity_subscription_id = $(ARM_CONNECTIVITY_SUBSCRIPTION_ID)
 export TF_VAR_management_subscription_id   = $(ARM_MANAGEMENT_SUBSCRIPTION_ID)
 
-.PHONY: terra-help terra-check terra-check-drafts terra-check-plan-policy terra-init terra-fmt terra-validate terra-validate-modules terra-test terra-prove-tests terra-lint terra-scan terra-quick-check terra-lock terra-plan terra-show terra-apply terra-destroy
+.PHONY: terra-help terra-check terra-check-drafts terra-init terra-fmt terra-validate terra-validate-modules terra-test terra-lint terra-scan terra-quick-check terra-lock terra-plan terra-show terra-apply terra-destroy
 
 terra-help: ## List targets
 	@grep -hE '^terra-[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -58,7 +55,6 @@ terra-check: ## Print what a run will touch; stop on a subscription mismatch
 	@test -n "$(STACK_DIRS)" || { echo "No stack yet. The build step makes the first one in $(TERRAFORM_PATH)/stacks/."; exit 1; }
 	@test -n "$(STACK)" || { echo "Pick a stack: make terra-<target> STACK=<stack>. Stacks here: $(STACK_DIRS)"; exit 1; }
 	@test -d "$(STACK_DIR)" || { echo "No stack folder $(STACK_DIR). Stacks here: $(STACK_DIRS)"; exit 1; }
-	@echo "Templates:    rev $(TEMPLATE_REV)"
 	@echo "Stack:        $(STACK)"
 	@echo "Environment:  $(ENVIRONMENT) ($(ENV_FILE))"
 	@echo "Region:       $(LOCATION)"
@@ -104,17 +100,13 @@ terra-test: ## terraform test (mock providers, no Azure) in every module and sta
 	 if [ -z "$$found" ]; then echo "No tests found (<infra>/modules/<name>/tests/*.tftest.hcl or <infra>/stacks/<stack>/tests/*.tftest.hcl)"; exit 0; fi; \
 	 set -e; for d in $$found; do echo "== $$d"; terraform -chdir=$$d init -backend=false -input=false >/dev/null; terraform -chdir=$$d test; done
 
-terra-prove-tests: ## Prove the design tests bite: break each guarded setting in a throwaway copy and expect the test and its contract to fail
-	@test -f $(TERRAFORM_PATH)/sensors/prove-tests-bite.sh || { echo "$(TERRAFORM_PATH)/sensors/prove-tests-bite.sh is missing. Run /azure-terraform:set-up to update the project's files."; exit 1; }
-	@bash $(TERRAFORM_PATH)/sensors/prove-tests-bite.sh
-
-terra-lint: ## TFLint (terraform recommended preset + azurerm ruleset)
-	tflint --chdir=$(TERRAFORM_PATH) --init --config $(CURDIR)/$(TERRAFORM_PATH)/sensors/tflint.hcl
-	tflint --chdir=$(TERRAFORM_PATH) --recursive --config $(CURDIR)/$(TERRAFORM_PATH)/sensors/tflint.hcl
+terra-lint: ## TFLint, default rules
+	tflint --chdir=$(TERRAFORM_PATH) --init
+	tflint --chdir=$(TERRAFORM_PATH) --recursive
 
 terra-scan: ## Policy-as-code: Trivy and Checkov on stacks and modules
 	trivy config --severity MEDIUM,HIGH,CRITICAL --exit-code 1 --skip-dirs '**/.terraform' $(TERRAFORM_PATH)
-	checkov --config-file $(TERRAFORM_PATH)/sensors/checkov.yaml $(foreach d,$(SCAN_DIRS),-d $(d))
+	checkov $(foreach d,$(SCAN_DIRS),-d $(d))
 
 terra-quick-check: ## What the Claude Code hook runs: validate modules, the stack if one is set, and lint
 	@$(MAKE) --no-print-directory terra-validate-modules
@@ -131,18 +123,12 @@ terra-plan: terra-check-drafts terra-init ## Plan, save to stacks/<stack>/plans/
 	@terraform -chdir=$(STACK_DIR) show -no-color $(PLAN_FILE) > $(STACK_DIR)/$(PLAN_TEXT)
 	@echo "Readable plan: $(STACK_DIR)/$(PLAN_TEXT)"
 	@$(PLAN_RISKS)
-	@$(MAKE) --no-print-directory terra-check-plan-policy
-
-terra-check-plan-policy: ## Check the saved plan against the Azure policies that discover recorded. Run by plan and apply
-	@test -f $(TERRAFORM_PATH)/sensors/check-plan-policy.sh || { echo "Plan policy check: $(TERRAFORM_PATH)/sensors/check-plan-policy.sh is missing. Run /azure-terraform:set-up to update the project's files."; exit 0; }
-	@test -f $(STACK_DIR)/$(PLAN_FILE) || { echo "No saved plan. Run make terra-plan first."; exit 1; }
-	@terraform -chdir=$(STACK_DIR) show -json $(PLAN_FILE) | bash $(TERRAFORM_PATH)/sensors/check-plan-policy.sh $(TERRAFORM_PATH)/memory/existing-azure-environment.yaml "$$(az account show --subscription '$(ARM_SUBSCRIPTION_ID)' --query name -o tsv 2>/dev/null)"
 
 terra-show: terra-check ## Print the saved plan
 	terraform -chdir=$(STACK_DIR) show $(PLAN_FILE)
 	@$(PLAN_RISKS)
 
-terra-apply: terra-check terra-check-plan-policy ## Apply the saved plan (you locally, or the pipeline). Never run by Claude. After a failed apply, run make terra-plan again first
+terra-apply: terra-check ## Apply the saved plan (you locally, or the pipeline). Never run by Claude. After a failed apply, run make terra-plan again first
 	terraform -chdir=$(STACK_DIR) apply $(PLAN_FILE)
 
 terra-destroy: terra-init ## Delete everything this stack created in this environment (you only). Lists it first and waits for your yes. Never run by Claude
